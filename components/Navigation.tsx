@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import { Menu, X } from 'lucide-react';
+import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { profile } from '@/lib/profile';
 
@@ -55,8 +56,19 @@ export default function Navigation() {
         }`}
       >
         <div className="flex items-center justify-between py-2 pl-5 pr-2">
-          <a href="#main" aria-label={`${profile.name} — Home`} className="font-display text-lg font-semibold tracking-tight">
-            KC<span className="text-accent">.</span>
+          <a
+            href="#main"
+            aria-label={`${profile.name} — Home`}
+            className="inline-flex shrink-0 items-center py-0.5 transition-opacity duration-300 hover:opacity-85"
+          >
+            <Image
+              src={profile.logoMark}
+              alt=""
+              width={338}
+              height={428}
+              priority
+              className="h-8 w-auto object-contain"
+            />
           </a>
 
           <div className="hidden items-center gap-1 md:flex">
