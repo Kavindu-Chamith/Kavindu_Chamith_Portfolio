@@ -31,6 +31,27 @@ Visit http://localhost:3000. Build with `npm run build`; deploy the generated `o
 
 The contact form opens a WhatsApp conversation with the entered message. It does not store submissions or send messages automatically.
 
+## Publishing writing, activities and competitions
+
+Development builds (`npm run dev`) show labeled demo entries in `data/demo.ts` for visual review. The demo covers are AI-generated illustrative images. Set `showDemoContent = false` to hide them. Actual entries in the section's data file take priority over the demo entries.
+
+Edit the exported array in the relevant file below. Replace its empty `[]` with an array of objects. Use a stable, unique string `id` and a calendar `date` in `YYYY-MM-DD` format for each record. The site sorts entries newest first within each priority group. Set `isFeatured: true` to promote an item, then use `displayOrder` for explicit ordering within a group (lower numbers first, unspecified last). Empty collections and their navigation links are hidden in production.
+
+| Section | Edit | Rendered by |
+| --- | --- | --- |
+| Insights & Technical Writing | `data/articles.ts` | `components/Articles.tsx` |
+| Beyond the Classroom | `data/activities.ts` | `components/Activities.tsx` |
+| Challenges & Competitions | `data/competitions.ts` | `components/Competitions.tsx` |
+
+- **LinkedIn article** — Add `title`, `description`, `tags` (a string array) and the full HTTPS article URL in `linkedinUrl`. Optional fields are `cover`, `readingMinutes` (number) and `isFeatured: true` for priority placement. The profile link comes from `lib/profile.ts`.
+- **Industrial visit** — Set `category` to `'Industrial Visit'`. Include `title`, `organization`, `location`, `description` and `outcomes` (a list of takeaways). Optionally add `cover`, `gallery` and an HTTPS event `url`. Confirm each host name and date before adding visits.
+- **Knowledge sharing** — Use the same activity fields with `category: 'Knowledge-Sharing Session'`. Describe the topic and your role in the session. Additional categories in `types/portfolio.ts` appear in the filters as you add entries.
+- **Hackathon or competition** — Add `name`, `organizer`, `status`, `projectTitle`, `projectDescription`, `team`, `role`, `contribution`, `technologies` (a string array), `outcome`, `learning` and `photos`. Choose Participant, Shortlisted, Finalist, Runner-up or Winner. Optional HTTPS links are `projectUrl` and `certificateUrl`.
+
+Copy optimized images into `public/assets/articles/`, `public/assets/activities/` or `public/assets/competitions/`. Use a photo object such as `{ src: '/assets/articles/cover.webp', alt: 'Describe what the cover shows' }`. Replace the example path and text with the actual filename and description. Images are cropped to 16:9. Use arrays of photo objects for galleries and competition photos. The first competition photo is the cover. Omit missing covers and use `photos: []` when needed.
+
+Run `npm run lint` and `npm run build`, then deploy the updated `out/` folder. The data contract lives in `types/portfolio.ts`. For a future backend, replace the local imports in `lib/content.ts` with a build-time data source returning the same shape. For asynchronous reads, load the content in a server page and pass the results to the client components. Static deployments require a rebuild to publish edits.
+
 ## Content sources and retained material
 
 Personal details, education, work experience, leadership, skills and PulseTrack come from the supplied data engineering CV. PulseTrack is explicitly in development; no live demo or repository URL was supplied.
