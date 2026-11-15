@@ -51,7 +51,7 @@ const leadership: Entry[] = [
     title: 'Vice President — Society of Computer Science',
     org: 'Faculty of Computing, Sabaragamuwa University of Sri Lanka',
     period: '2026 / 2027',
-    description: 'Contributing to student engagement, event coordination and society activities. Also participated in hackathons, technology competitions and industry visits to IFS, Bhasha Lanka, Creative Software and Microsoft Sri Lanka.',
+    description: 'Contributing to student engagement, event coordination and society activities.',
     current: true,
   },
 ];
@@ -89,7 +89,7 @@ function Timeline({ heading, Icon, items, from }: { heading: string; Icon: Lucid
               <span className="h-3 w-3 rounded-full bg-accent2 shadow-[0_0_14px_rgb(var(--accent)/0.55)]" />
             </span>
 
-            <div className="glass glass-edge rounded-2xl p-5 transition-transform duration-300 hover:-translate-y-1 hover:translate-x-1">
+            <div className="glass glass-edge rounded-2xl p-5 card-hover">
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <span className="chip gap-1.5">
                   <Calendar className="h-3 w-3" /> {item.period}

@@ -23,7 +23,7 @@ const fieldClass =
 const labelClass =
   'pointer-events-none absolute left-5 top-2 text-xs text-muted transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-xs peer-focus:text-fg';
 
-export default function Contact() {
+export default function Contact({ index }: { index: string }) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -49,7 +49,7 @@ export default function Contact() {
     <section id="contact" className="relative px-4 py-24 md:px-6 md:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          index="04"
+          index={index}
           eyebrow="Contact"
           title="Let's make something"
           highlight="amazing"
@@ -85,7 +85,7 @@ export default function Contact() {
                       href={href}
                       target={href.startsWith('http') ? '_blank' : undefined}
                       rel="noopener noreferrer"
-                      className="glass-pill group flex items-center gap-4 rounded-2xl p-3 transition-all duration-300 hover:translate-x-1 hover:border-accent/35 hover:bg-accent/10"
+                      className="glass-pill group flex items-center gap-4 rounded-2xl p-3 card-hover hover:border-accent/35 hover:bg-accent/10"
                     >
                       <span className="grid h-10 w-10 place-items-center rounded-xl border border-[var(--line)] bg-accent/10 text-accent2 transition-colors group-hover:bg-accent3 group-hover:text-fg">
                         <Icon className="h-4 w-4" />
@@ -94,7 +94,7 @@ export default function Contact() {
                         <span className="block text-xs text-muted">{label}</span>
                         <span className="block truncate text-sm font-medium">{value}</span>
                       </span>
-                      <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" />
+                      <ArrowUpRight className="h-4 w-4 text-muted transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" />
                     </a>
                   </li>
                 ))}

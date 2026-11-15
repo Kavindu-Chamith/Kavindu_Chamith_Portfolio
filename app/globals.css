@@ -43,7 +43,8 @@ main > section:not(#main) {
 }
 
 #skills,
-#projects {
+#projects,
+#activities {
   background: rgb(16 16 19 / 0.94);
 }
 
@@ -67,6 +68,31 @@ main > section:not(#main) {
 
 /* ---------- Charcoal panels, with blur reserved for floating navigation ---------- */
 @layer components {
+  .portfolio-section {
+    @apply relative px-4 py-12 md:px-6 md:py-16;
+    overflow-wrap: anywhere;
+  }
+
+  .portfolio-section > :first-child {
+    @apply mb-8;
+  }
+
+  .portfolio-section h2 {
+    font-size: clamp(1.875rem, 6vw, 3.75rem);
+    text-wrap: balance;
+  }
+
+  .card-hover, .portfolio-section article {
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color 300ms, background-color 300ms;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .card-hover:hover, .portfolio-section article:hover {
+      transform: translateY(-3px);
+      border-color: rgb(var(--accent-2) / 0.4);
+    }
+  }
+
   .glass {
     position: relative;
     background: var(--surface);
@@ -166,4 +192,17 @@ main > section:not(#main) {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+dialog[open], dialog[open] * {
+  cursor: auto;
+}
+
+body.has-custom-cursor dialog[open] :is(a, button, summary) {
+  cursor: pointer;
 }

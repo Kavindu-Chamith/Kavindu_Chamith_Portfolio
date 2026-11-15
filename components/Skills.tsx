@@ -145,12 +145,12 @@ export default function Skills() {
                   {skills.map((skill) => (
                     <li
                       key={skill.name}
-                      className="glass-pill group/skill flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl p-2 transition-all duration-300 hover:-translate-y-1 hover:border-accent/45 hover:bg-accent/10"
+                      className="glass-pill group/skill flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl p-2 card-hover hover:border-accent/45 hover:bg-accent/10"
                     >
                       <span className="transition-transform duration-300 group-hover/skill:scale-110">
                         <SkillIcon skill={skill} />
                       </span>
-                      <span className="text-center text-[10px] leading-tight text-muted transition-colors group-hover/skill:text-fg md:text-[11px]">
+                      <span className="text-center text-[10px] leading-tight text-muted transition-colors duration-300 group-hover/skill:text-fg md:text-[11px]">
                         {skill.name}
                       </span>
                     </li>
