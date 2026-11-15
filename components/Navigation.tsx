@@ -3,18 +3,18 @@
 import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { profile } from '@/lib/profile';
 
-const links = [
+const primaryLinks = [
   { id: 'main', label: 'About' },
   { id: 'skills', label: 'Skills' },
   { id: 'education-experience', label: 'Journey' },
   { id: 'projects', label: 'Projects' },
-  { id: 'contact', label: 'Contact' },
 ];
 
-export default function Navigation() {
+export default function Navigation({ sections }: { sections: typeof primaryLinks }) {
+  const links = useMemo(() => [...primaryLinks, ...sections, { id: 'contact', label: 'Contact' }], [sections]);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState('main');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -23,24 +23,30 @@ export default function Navigation() {
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 25 });
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-
-    // Highlight the link of whichever section crosses the middle of the viewport.
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: '-45% 0px -50% 0px' }
-    );
-    links.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      observer.disconnect();
+    const sections = links.map(link => document.getElementById(link.id));
+    const update = () => {
+      setScrolled(window.scrollY > 40);
+      const marker = Math.min(180, window.innerHeight * 0.4);
+      const section = sections.filter(el => el && el.getBoundingClientRect().top <= marker).pop();
+      const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+      setActive(bottom ? 'contact' : section?.id ?? 'main');
     };
-  }, []);
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && document.getElementById('mobile-links')) {
+        setMobileMenuOpen(false);
+        document.getElementById('menu-toggle')?.focus();
+      }
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [links]);
 
   return (
     <>
@@ -51,7 +57,7 @@ export default function Navigation() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         style={{ x: "-50%" }}
-        className={`fixed left-1/2 z-50 w-[94%] max-w-6xl rounded-full transition-all duration-500 ${
+        className={`fixed left-1/2 z-50 w-[94%] max-w-6xl rounded-full transition-[top,background-color,border-color] duration-300 ${
           scrolled ? 'glass-blur glass-edge top-3 border border-[var(--line)]' : 'top-5 border border-transparent'
         }`}
       >
@@ -71,12 +77,13 @@ export default function Navigation() {
             />
           </a>
 
-          <div className="hidden items-center gap-1 md:flex">
+          <div className="hidden items-center gap-1 lg:flex">
             {links.map((link) => (
               <a
                 key={link.id}
+                aria-current={active === link.id ? 'location' : undefined}
                 href={`#${link.id}`}
-                className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                className={`relative rounded-full px-3 py-2 xl:px-4 text-sm font-medium transition-colors ${
                   active === link.id ? 'text-fg' : 'text-muted hover:text-fg'
                 }`}
               >
@@ -98,7 +105,9 @@ export default function Navigation() {
             </a>
             <button
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="glass-pill grid h-10 w-10 place-items-center rounded-full md:hidden"
+              className="glass-pill grid h-10 w-10 place-items-center rounded-full lg:hidden"
+              id="menu-toggle"
+              aria-controls={mobileMenuOpen ? "mobile-links" : undefined}
               aria-label="Toggle menu"
               aria-expanded={mobileMenuOpen}
             >
@@ -115,18 +124,20 @@ export default function Navigation() {
             animate={{ opacity: 1, x: "-50%", y: 0, scale: 1 }}
             exit={{ opacity: 0, x: "-50%", y: -16, scale: 0.97 }}
             transition={{ duration: 0.25 }}
-            className="glass-blur glass-edge fixed left-1/2 top-20 border border-[var(--line)] z-40 w-[90%] max-w-md rounded-3xl md:hidden"
+            id="mobile-links"
+            className="max-h-[calc(100dvh-6rem)] overflow-y-auto glass-blur glass-edge fixed left-1/2 top-20 border border-[var(--line)] z-40 w-[90%] max-w-md rounded-3xl lg:hidden"
           >
             <div className="flex flex-col p-3">
               {links.map((link, i) => (
                 <motion.a
                   key={link.id}
+                  aria-current={active === link.id ? 'location' : undefined}
                   href={`#${link.id}`}
                   onClick={() => setMobileMenuOpen(false)}
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.05 }}
-                  className={`rounded-2xl px-4 py-3 font-display text-lg transition ${
+                  className={`rounded-2xl px-4 py-3 font-display text-lg transition-colors ${
                     active === link.id ? 'bg-accent/10 text-accent2' : 'text-muted'
                   }`}
                 >
