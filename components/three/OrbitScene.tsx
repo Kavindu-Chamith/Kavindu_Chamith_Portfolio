@@ -24,7 +24,6 @@ const vertexShader = /* glsl */ `
   varying float vAlpha;
   varying float vY;
   varying float vM;
-  varying float vDust;
 
   void main() {
     // Sphere state: two slow interfering waves ripple the shell outward.
@@ -35,61 +34,31 @@ const vertexShader = /* glsl */ `
     vec3 target = aTarget;
     target.z += sin(uTime * 1.1 + aRand * 6.2831) * 0.006;
 
-    // Start scattering only in the final ~10% of the photo, then continue below its edge.
-    float bottomT = clamp((-target.y - 0.68) / 0.5, 0.0, 1.0);
-
-    // Particles closer to the bottom have a progressively higher chance of breaking into free-floating dust
-    float dustChance = smoothstep(0.08, 0.92, bottomT);
-    float isDust = smoothstep(0.2, 0.8, dustChance * (0.55 + 0.85 * aRand));
-
-    // Stardust floating dynamics: gentle sway, continuous downward drift, and depth float
-    float driftSpeed = 0.35 + aRand * 0.45;
-    float driftTime = uTime * driftSpeed + aRand * 6.2831;
-
-    vec3 drift = vec3(
-      sin(driftTime * 0.75 + aRand * 3.14) * (0.05 + 0.15 * bottomT),
-      -abs(sin(driftTime * 0.45)) * (0.1 + 0.22 * bottomT) - bottomT * 0.14,
-      cos(driftTime * 0.65 + aRand * 4.71) * (0.04 + 0.12 * bottomT)
-    );
-
-    // Apply drift to the target position based on isDust
-    target += drift * isDust;
-
     // Staggered morph, with particles arcing outward mid-flight.
     float m = smoothstep(aRand * 0.45, aRand * 0.45 + 0.55, uMorph);
     vec3 p = mix(sphere, target, m);
     p += normalize(position) * sin(m * 3.14159) * 0.4 * aRand;
 
-    // Repel nearby dots: floating stardust is lighter and scatters more playfully when cursor approaches
+    // Repel nearby dots without rotating or translating the portrait itself.
     vec2 d = p.xy - uPointer;
-    float dist = length(d);
-    float pushRadius = mix(0.35, 0.55, isDust);
-    float pushStrength = mix(0.14, 0.3, isDust);
-    float push = (1.0 - smoothstep(0.0, pushRadius, dist)) * m;
-    p.xy += normalize(d + vec2(0.0001)) * push * pushStrength;
-    p.z += push * (0.3 + isDust * 0.35);
+    float push = (1.0 - smoothstep(0.0, 0.35, length(d))) * m;
+    p.xy += normalize(d + vec2(0.0001)) * push * 0.14;
+    p.z += push * 0.3;
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
 
-    // Halftone dot sizing: stardust particles taper down into fine embers
+    // Halftone: in the portrait each dot's diameter tracks brightness (area ~ brightness), sized to its grid cell.
     float sphereSize = uSize * (0.5 + aRand);
-    float dotSize = uCell * 1.15 * sqrt(max(0.0, aBright));
-    dotSize *= mix(1.0, 0.4 + 0.6 * aRand, isDust);
+    float dotSize = uCell * 1.15 * sqrt(aBright);
     gl_PointSize = mix(sphereSize, dotSize, m) / -mv.z;
 
     // Sphere: points facing the camera are bright, the far side fades.
     float facing = normalize((modelViewMatrix * vec4(position, 0.0)).xyz).z;
     float sphereAlpha = 0.12 + 0.88 * smoothstep(-0.6, 1.0, facing);
-
-    // Portrait alpha: smooth brightness response + graceful fade at the bottom
-    float bottomFade = 1.0 - smoothstep(0.25, 1.0, bottomT) * 0.95;
-    float portraitAlpha = smoothstep(0.002, 0.06, aBright) * bottomFade;
-    vAlpha = mix(sphereAlpha, portraitAlpha, m);
-
+    vAlpha = mix(sphereAlpha, step(0.001, aBright), m);
     vY = mix(position.y, target.y / (${PORTRAIT_HEIGHT.toFixed(2)} * 0.5), m);
     vM = m;
-    vDust = isDust * m;
   }
 `;
 
@@ -100,25 +69,17 @@ const fragmentShader = /* glsl */ `
   varying float vAlpha;
   varying float vY;
   varying float vM;
-  varying float vDust;
 
   void main() {
     float d = length(gl_PointCoord - 0.5);
     if (d > 0.5) discard;
-    // Soft glow while a sphere or dust ember, crisp dots in the portrait.
-    float softness = mix(0.05, mix(0.38, 0.14, vDust), vM);
-    float a = smoothstep(0.5, softness, d);
+    // Soft glow while a sphere, crisp dots once it is a halftone portrait.
+    float a = smoothstep(0.5, mix(0.05, 0.38, vM), d);
 
-    // Base color gradient (white with subtle red rim)
+    // White particles with a subtle red rim; the face stays easy to read.
     float t = clamp(vY * 0.5 + 0.5, 0.0, 1.0);
     vec3 grad = mix(mix(uC3, uC1, smoothstep(0.0, 0.5, t)), uC2, smoothstep(0.5, 1.0, t));
-    vec3 baseColor = mix(vec3(0.957, 0.957, 0.961), grad, mix(0.35, 0.12, vM));
-
-    // Drifting stardust sparkles with warm coral/crimson ember highlights
-    vec3 emberColor = mix(uC2, uC3, clamp(sin(vDust * 3.1415 + vY * 2.0) * 0.5 + 0.5, 0.0, 1.0));
-    vec3 finalColor = mix(baseColor, emberColor, vDust * 0.65);
-
-    gl_FragColor = vec4(finalColor, a * vAlpha * 0.9);
+    gl_FragColor = vec4(mix(vec3(0.957, 0.957, 0.961), grad, mix(0.35, 0.12, vM)), a * vAlpha * 0.9);
   }
 `;
 
@@ -132,9 +93,9 @@ async function samplePortrait(maxDots: number) {
   img.src = PORTRAIT_SRC;
   await img.decode();
 
-  // Keep the full portrait height so the fade begins at the actual lower edge of the photo.
+  // Crop off the lower torso so the head reads larger.
   const srcW = img.width;
-  const srcH = img.height;
+  const srcH = Math.round(img.height * 0.8);
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
 
@@ -163,21 +124,9 @@ async function samplePortrait(maxDots: number) {
 
   let n = 0;
   for (let r = 0; r < rows && n < maxDots; r++) {
-    // Keep all portrait dots through the photo, then disperse them in a short trail below it.
-    const rowRatio = r / (rows - 1);
-    const fadeZone = Math.max(0, Math.min(1, (rowRatio - 0.9) / 0.1));
-
     for (let c = 0; c < cols && n < maxDots; c++) {
       const o = (r * cols + c) * 4;
       if (data[o + 3] < 140) continue;
-
-      // In the fade zone, stochastic dropout thins out the particles so the rigid row breaks into scattered stardust
-      if (fadeZone > 0) {
-        // High-frequency pseudo-random hash based on cell coordinates
-        const hash = Math.abs(Math.sin(r * 12.9898 + c * 78.233) * 43758.5453) % 1;
-        if (hash < fadeZone * 0.58) continue;
-      }
-
       const lum = (0.2126 * data[o] + 0.7152 * data[o + 1] + 0.0722 * data[o + 2]) / 255;
       // Stretched to the face's measured brightness range (~0.08–0.7) so brows, eyes, nose and jaw separate.
       const b = Math.min(Math.max((lum - 0.07) / 0.6, 0), 1);
@@ -186,10 +135,9 @@ async function samplePortrait(maxDots: number) {
       const y = PORTRAIT_HEIGHT / 2 - (r + 0.5) * cell + PORTRAIT_Y_OFFSET;
       const bulge = Math.sqrt(Math.max(0, 1 - (x / (halfW * 1.1)) ** 2)) * 0.25;
       targets.set([x, y, bulge + b * 0.08 - 0.15], n * 3);
-
-      // A small floor keeps dark clothing visible as fine dots; the bottom edge fades smoothly.
-      const fade = Math.pow(1.0 - fadeZone, 0.75);
-      bright[n] = (0.06 + 0.94 * Math.pow(b, 1.1)) * Math.max(0.015, fade);
+      // A small floor keeps dark hair and clothing visible as fine dots; the bottom edge fades out.
+      const fade = Math.min(1, (rows - r) / (rows * 0.22));
+      bright[n] = (0.06 + 0.94 * Math.pow(b, 1.1)) * fade;
       n++;
     }
   }

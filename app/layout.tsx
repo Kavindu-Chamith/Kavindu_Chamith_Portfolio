@@ -9,13 +9,7 @@ export const metadata: Metadata = {
   title: `${profile.name} | Software & Data Engineering`,
   description: 'Kavindu Chamith Mallikaarachchi is a Software Engineering undergraduate building web and mobile applications with React, Next.js and TypeScript, alongside data pipelines, warehouses and Power BI analytics.',
   authors: [{ name: profile.fullName }],
-  icons: {
-    icon: [
-      { url: '/favicon.ico', sizes: 'any' },
-      { url: '/icon.png', type: 'image/png', sizes: '512x512' },
-    ],
-    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
-  },
+  icons: { icon: '/icon.svg' },
   openGraph: {
     title: `${profile.name} | Software & Data Engineering`,
     description: 'Web and mobile applications, reliable data pipelines and useful insights. Explore my projects, skills and journey.',

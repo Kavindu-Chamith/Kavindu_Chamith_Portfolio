@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, Mail } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '@/components/ui/BrandIcons';
 import { profile } from '@/lib/profile';
-// import HeroSquarePattern from '@/components/HeroSquarePattern';
+import HeroSquarePattern from '@/components/HeroSquarePattern';
 
 const OrbitScene = dynamic(() => import('@/components/three/OrbitScene'), { ssr: false });
 
@@ -65,7 +65,7 @@ export default function Hero({ ready }: { ready: boolean }) {
 
   return (
     <section id="main" ref={ref} className="relative flex min-h-screen items-center overflow-hidden px-4 pb-16 pt-28 md:px-6">
-      {/* <HeroSquarePattern active={ready} /> */}
+      <HeroSquarePattern active={ready} />
       <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
         {/* Copy */}
         <motion.div style={{ y: contentY }} className="order-2 text-center lg:order-1 lg:text-left">
@@ -125,11 +125,7 @@ export default function Hero({ ready }: { ready: boolean }) {
           transition={{ duration: 1.6, delay: 0.3 }}
           className="relative order-1 mx-auto aspect-square w-full max-w-[300px] sm:max-w-[400px] lg:order-2 lg:max-w-[540px]"
         >
-          <div
-            role="img"
-            aria-label={`Animated particle portrait of ${profile.fullName}`}
-            className="pointer-events-none absolute inset-[-12%]"
-          >
+          <div role="img" aria-label={`Animated particle portrait of ${profile.fullName}`} className="pointer-events-none absolute inset-[-12%]">
             <OrbitScene active={ready} />
           </div>
         </motion.div>
