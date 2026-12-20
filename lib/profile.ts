@@ -12,4 +12,6 @@ export const profile = {
   softwareCV: '/assets/Kavindu_Chamith_Software_Engineering_CV.docx',
   portrait: '/assets/kavindu-chamith.webp',
   particlePortrait: '/assets/kavindu-chamith-particles.webp',
+  logoMark: '/assets/Logo/kc-mark-white.png',
+  logoLockup: '/assets/Logo/kc-lockup-white.png',
 };

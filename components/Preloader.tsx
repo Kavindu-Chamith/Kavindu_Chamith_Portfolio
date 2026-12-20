@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'motion/react';
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { profile } from '@/lib/profile';
 
@@ -30,15 +31,20 @@ export default function Preloader() {
       <div aria-hidden className="absolute h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgb(var(--accent)/0.1),transparent)]" />
       <div aria-hidden className="absolute ml-40 mt-32 h-56 w-56 rounded-full bg-[radial-gradient(closest-side,rgb(var(--accent-2)/0.06),transparent)]" />
 
-      <div className="glass glass-edge relative flex flex-col items-center gap-5 rounded-[2rem] px-12 py-10">
+      <div className="glass glass-edge relative flex flex-col items-center gap-6 rounded-[2rem] px-12 py-10">
         <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 2.4, repeat: Infinity, ease: 'linear' }}
-          className="h-14 w-14 rounded-full bg-[conic-gradient(from_0deg,transparent,rgb(var(--accent-2)),rgb(var(--accent)),rgb(var(--accent-3)))] p-[3px]"
+          animate={{ opacity: [0.82, 1, 0.82] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
         >
-          <div className="h-full w-full rounded-full bg-bg/90" />
+          <Image
+            src={profile.logoLockup}
+            alt={profile.name}
+            width={936}
+            height={534}
+            priority
+            className="h-auto w-48 object-contain"
+          />
         </motion.div>
-        <p className="font-display text-sm uppercase tracking-[0.4em] text-muted">{profile.name}</p>
         <div className="h-[3px] w-48 overflow-hidden rounded-full bg-accent/15">
           <div className="h-full rounded-full bg-gradient-to-r from-accent2 via-accent to-accent3" style={{ width: `${count}%` }} />
         </div>
